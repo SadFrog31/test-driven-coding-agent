@@ -9,6 +9,7 @@ dev = ["pytest==8.4.2", "ruff==0.14.10"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+norecursedirs = ["tasks","acceptance","runs",".venv",".*"]
 pythonpath = ["."]
 addopts = "--disable-plugin-autoload"
 [tool.ruff]

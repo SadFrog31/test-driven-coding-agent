@@ -9,12 +9,16 @@ import tempfile
 import time
 import uuid
 
+DOCKER = [
+    "docker",
+    "--config=/var/empty/tdca",
+    "--host=unix:///var/run/docker.sock",
+]
+
 
 def command(name, image):
     return [
-        "docker",
-        "--config=/var/empty/tdca",
-        "--host=unix:///var/run/docker.sock",
+        *DOCKER,
         "run",
         "--rm",
         "-i",
@@ -59,6 +63,12 @@ def collect(process, deadline):
 def execute(image, seconds, source, tests, *, hidden=False):
     started = time.monotonic()
     name = "tdca-" + uuid.uuid4().hex
+    if hidden:
+        suite = json.loads(tests)
+        expected = suite["expected"]
+        tests = {"function": suite["function"], "inputs": suite["inputs"]}
+        if not tests["inputs"] or len(tests["inputs"]) != len(expected):
+            raise ValueError("invalid acceptance suite")
     with tempfile.TemporaryFile() as payload:
         payload.write(json.dumps([source, tests]).encode())
         payload.seek(0)
@@ -77,8 +87,14 @@ def execute(image, seconds, source, tests, *, hidden=False):
                     5: "no_tests",
                     137: "killed",
                 }.get(code, "runner_error")
-                if code == 0 and not re.search(
-                    r"=+ \d+ passed in [\d.]+s =+\s*\Z", log
+                if hidden and code == 0:
+                    try:
+                        if json.loads(log) != expected:
+                            status = "fail"
+                    except (ValueError, RecursionError):
+                        status = "fail"
+                elif code == 0 and not re.search(
+                    r"(?m)^=+ [1-9]\d* passed in [\d.]+s =+\s*\Z", log
                 ):
                     status = "invalid_summary"
             except (TimeoutError, subprocess.TimeoutExpired, OverflowError) as error:
@@ -91,7 +107,7 @@ def execute(image, seconds, source, tests, *, hidden=False):
                     process.kill()
                     process.wait()
                     subprocess.run(
-                        ["docker", "rm", "-f", name], capture_output=True, timeout=10
+                        [*DOCKER, "rm", "-f", name], capture_output=True, timeout=10
                     )
     result = dict(
         status=status, exit=code, seconds=round(time.monotonic() - started, 3)

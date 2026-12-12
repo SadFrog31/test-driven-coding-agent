@@ -31,7 +31,10 @@ def request(endpoint, body, seconds):
             response = conn.getresponse()
             if response.status != 200:
                 raise ValueError(f"Ollama HTTP {response.status}")
-            return json.loads(response.read(1048576))
+            payload = response.read(1048577)
+            if len(payload) > 1048576:
+                raise ValueError("oversized Ollama response")
+            return json.loads(payload)
     finally:
         signal.setitimer(signal.ITIMER_REAL, 0)
         signal.signal(signal.SIGALRM, previous)

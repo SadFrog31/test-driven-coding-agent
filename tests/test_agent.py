@@ -134,3 +134,144 @@ def test_iterative_feedback_and_regression(monkeypatch):
         tools.Workspace("clamp"), SimpleNamespace(propose=propose), 3, config
     )
     assert result["lost_public"] == ["old"] and result["stop"] == "provider_error"
+
+
+@pytest.mark.parametrize("count", [None, -1, 0, True, 1.5, "1", 11])
+def test_unverified_generation_never_edits(monkeypatch, count):
+    monkeypatch.setattr(loop, "execute", lambda *_: dict(status="fail", log=""))
+    work = tools.Workspace("mean")
+    reply = json.dumps(dict(path="solution.py", old=" // ", new=" / "))
+    result = loop.repair(
+        work, SimpleNamespace(propose=lambda *_: (reply, 1, count)), 3, config
+    )
+    assert not work.diff()
+    assert result["stop"] == "token_limit" and len(result["steps"]) == 1
+
+
+def test_non_lf_separator_does_not_split_patch():
+    work = tools.Workspace("mean")
+    work.patch(dict(path="solution.py", old="arithmetic", new="arithmetic\u2028"))
+    assert "arithmetic\u2028 mean" in work.diff()
+
+
+def test_output_paths_and_links(tmp_path, monkeypatch):
+    from contextlib import closing
+
+    monkeypatch.setattr(tools, "ROOT", tmp_path)
+    target = tmp_path / "target"
+    target.write_text("unchanged")
+    with closing(tools.Artifacts()) as out:
+        (out.path / "link").symlink_to(target)
+        (out.path / "hard").hardlink_to(target)
+        for name in ("../target", str(target), "link", "hard"):
+            with pytest.raises((ValueError, OSError)):
+                out.write(name, "changed")
+            with pytest.raises((ValueError, OSError)):
+                out.patch_bytes(name)
+        assert target.read_text() == "unchanged"
+    (tmp_path / "runs").rename(tmp_path / "original")
+    (tmp_path / "runs").symlink_to(tmp_path / "original")
+    with pytest.raises(OSError):
+        tools.Artifacts()
+
+
+def test_acceptance_phase_and_patch_integrity(tmp_path, monkeypatch):
+    from contextlib import closing
+
+    from agent import __main__ as cli
+
+    events = []
+    secret = "acceptance canary"
+
+    def public(*args):
+        return dict(status="pass" if "max(low" in args[2] else "fail", log="public")
+
+    def propose(i, context, *_):
+        assert secret not in json.dumps(context)
+        events.append("model")
+        return providers.Fake("clamp").propose(i, context, 10, 1)[0], 2, 5
+
+    def load_suite(folder, name):
+        events.append("read suite")
+        return secret
+
+    def accept(image, seconds, source, suite, hidden):
+        assert hidden and suite == secret and "max(low, min(x, high))" in source
+        events.append("accept")
+        return dict(status="pass", exit=0, seconds=1)
+
+    monkeypatch.setattr(loop, "execute", public)
+    monkeypatch.setattr(cli, "execute", accept)
+    monkeypatch.setattr(cli, "read_fixed", load_suite)
+    cfg = SimpleNamespace(**vars(config), task="clamp", compare=True)
+    provider = SimpleNamespace(digest="mock", propose=propose)
+    with monkeypatch.context() as paths:
+        paths.setattr(tools, "ROOT", tmp_path)
+        artifacts = tools.Artifacts()
+    with closing(artifacts) as out:
+        read = out.patch_bytes
+
+        def tamper(name):
+            if name == "clamp-3.patch":
+                (out.path / name).write_text("--- a/tasks/clamp/test_public.py\n")
+            return read(name)
+
+        monkeypatch.setattr(out, "patch_bytes", tamper)
+        assert cli.evaluate(cfg, provider, out) == 1
+        report = (out.path / "report.json").read_text()
+        assert secret not in report
+        first, second = json.loads(report)["results"]
+        assert first["success"] and not second["success"]
+        assert second["acceptance"]["status"] == "invalid_patch"
+    assert events == ["model", "model", "read suite", "accept"]
+
+
+def test_response_size_and_deadline(monkeypatch):
+    import time
+
+    class Stub:
+        status = 200
+
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def close(self):
+            pass
+
+        def request(self, *args):
+            pass
+
+        def getresponse(self):
+            return self
+
+        def read(self, n):
+            return b"{}" + b" " * (n - 2)
+
+    monkeypatch.setattr(providers.http.client, "HTTPConnection", Stub)
+    with pytest.raises(ValueError, match="oversized"):
+        providers.request("tags", None, 1)
+    monkeypatch.setattr(Stub, "read", lambda *_: time.sleep(2))
+    with pytest.raises(TimeoutError):
+        providers.request("tags", None, 0.05)
+
+
+@pytest.mark.parametrize(
+    "name", ["pytest.ini", "conftest.py", "pyproject.toml", "test_public.py"]
+)
+def test_infrastructure_is_read_only(name):
+    work = tools.Workspace("mean")
+    with pytest.raises(ValueError):
+        work.patch(dict(path=name, old="sum", new="other"))
+    assert not work.diff()
+
+
+def test_input_limits(tmp_path, monkeypatch):
+    monkeypatch.setattr(tools, "ROOT", tmp_path)
+    source = tmp_path / "source"
+    source.write_bytes(b"x" * (tools.LIMIT + 1))
+    with pytest.raises(ValueError, match="too large"):
+        tools.read_fixed((), "source")
+    source.write_text("ok")
+    (tmp_path / "alias").hardlink_to(source)
+    with pytest.raises(ValueError, match="regular file"):
+        tools.read_fixed((), "source")

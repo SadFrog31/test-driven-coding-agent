@@ -54,11 +54,13 @@ def repair(work, provider, limit, config):
             break
         finally:
             step["provider_seconds"] = round(time.monotonic() - start, 4)
-        step.update(prompt_tokens=prompt, generated_tokens=generated)
-        if generated is not None:
+        if config.model or generated is not None:
+            if type(generated) is not int or not 1 <= generated <= remaining:
+                step["error"] = "unverified_token_usage"
+                reason = "token_limit"
+                break
             remaining -= generated
-        elif config.model:
-            remaining = 0
+        step.update(prompt_tokens=prompt, generated_tokens=generated)
         try:
             edit = json.loads(raw)
             work.patch(edit)

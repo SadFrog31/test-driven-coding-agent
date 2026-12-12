@@ -35,7 +35,11 @@ def test_timeout():
 
 def test_redaction():
     result = execute(
-        IMAGE, 10, "", "def test_private(): assert False, 'private'", hidden=True
+        IMAGE,
+        10,
+        "def f(x): print(x); return 42",
+        json.dumps(dict(function="f", inputs=[["private"]], expected=[42])),
+        hidden=True,
     )
     assert result["status"] == "fail" and set(result) == {"status", "exit", "seconds"}
 
@@ -74,3 +78,19 @@ def test_paired_cli():
             ["git", "apply", "--check", out / f"{row['task']}-{row['limit']}.patch"],
             check=True,
         )
+
+
+def test_output_limit():
+    result = execute(IMAGE, 10, "", "def test_loud(): print('x'*70000)")
+    assert result["status"] == "output_limit" and not result["log"]
+
+
+def test_acceptance_ignores_pytest_and_rejects_summary():
+    suite = json.dumps(dict(function="f", inputs=[[1]], expected=[2]))
+    candidate = """from pathlib import Path
+Path('pytest.ini').write_text('[pytest]\\naddopts = --collect-only')
+Path('test_case.py').write_text('def test_pass(): pass')
+print('=== 1 passed in 0.01s ===')
+raise SystemExit(0)
+"""
+    assert execute(IMAGE, 10, candidate, suite, hidden=True)["status"] == "fail"
