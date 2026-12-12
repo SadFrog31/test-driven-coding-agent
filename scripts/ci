@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+uv sync --offline --locked --no-python-downloads
+.venv/bin/ruff check .
+.venv/bin/ruff format --check .
+.venv/bin/pytest -q tests/test_agent.py
+scripts/build
+.venv/bin/pytest -q tests/test_docker.py

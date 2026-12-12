@@ -1,0 +1,1 @@
+[{"path":"solution.py","old":"sorted(set(items))","new":"sorted(set(items), reverse=True)"}]

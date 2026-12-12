@@ -1,0 +1,1 @@
+[{"path":"solution.py","old":"min(x, high)","new":"max(low, min(x, high))"}]

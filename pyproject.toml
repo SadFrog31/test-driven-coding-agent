@@ -1,0 +1,15 @@
+[project]
+name = "test-driven-coding-agent"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = []
+
+[dependency-groups]
+dev = ["pytest==8.4.2", "ruff==0.14.10"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "--disable-plugin-autoload"
+[tool.ruff]
+extend-exclude = ["tasks","runs"]

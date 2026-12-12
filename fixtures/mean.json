@@ -1,0 +1,2 @@
+[{"path":"solution.py","old":"len(values)","new":"len(values) if values else 0"},
+ {"path":"solution.py","old":" // ","new":" / "}]
