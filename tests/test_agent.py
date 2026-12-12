@@ -86,7 +86,13 @@ def test_local_protocol(monkeypatch):
             return {"models": [dict(name="local:1", digest="id", size=500)]}
         assert endpoint == "generate" and body["options"]["num_predict"] == 8
         assert json.loads(body["prompt"]) == {"public": "failed"}
-        return dict(response="{}", eval_count=2, prompt_eval_count=50)
+        return dict(
+            model="local:1",
+            done=True,
+            response="{}",
+            eval_count=2,
+            prompt_eval_count=50,
+        )
 
     monkeypatch.setattr(providers, "request", respond)
     with pytest.raises(ValueError):
@@ -275,3 +281,28 @@ def test_input_limits(tmp_path, monkeypatch):
     (tmp_path / "alias").hardlink_to(source)
     with pytest.raises(ValueError, match="regular file"):
         tools.read_fixed((), "source")
+
+
+def test_windows_loopback_pinning(monkeypatch):
+    tag = dict(name="local:1", size=5, digest="pinned")
+
+    def curl(cmd, **kwargs):
+        assert cmd[:4] == ["curl.exe", "--disable", "--noproxy", "*"]
+        assert cmd[-1].startswith("http://127.0.0.1:11434/api/")
+        assert kwargs["timeout"] == 8 and "--max-filesize" in cmd
+        reply = dict(models=[tag])
+        if cmd[-1].endswith("generate"):
+            assert "@-" in cmd and "sample" not in str(cmd)
+            body = json.loads(kwargs["input"])
+            assert body["think"] is False and body["options"]["num_predict"] == 17
+            reply = dict(model="local:1", done=True, response="{}", eval_count=3)
+        return SimpleNamespace(returncode=0, stdout=json.dumps(reply).encode())
+
+    monkeypatch.setattr(providers.subprocess, "run", curl)
+    with pytest.raises(ValueError):
+        providers.Ollama("local:1", 8, True, "other")
+    model = providers.Ollama("local:1", 8, True, "pinned")
+    assert model.propose(0, {"public": "sample"}, 17, 8) == ("{}", None, 3)
+    tag["digest"] = "changed"
+    with pytest.raises(ValueError):
+        model.propose(1, {}, 14, 8)

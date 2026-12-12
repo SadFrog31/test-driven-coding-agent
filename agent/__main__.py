@@ -37,6 +37,10 @@ def main():
     parser.add_argument(
         "--model", help="exact installed Ollama name:tag (default simulated)"
     )
+    parser.add_argument(
+        "--windows", action="store_true", help="use Windows curl from WSL"
+    )
+    parser.add_argument("--digest", help="require this installed model digest")
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--attempts", type=int, choices=(1, 2, 3), default=3)
     group.add_argument("--compare", action="store_true")
@@ -44,6 +48,8 @@ def main():
     parser.add_argument("--test-seconds", type=int, default=10)
     parser.add_argument("--model-seconds", type=int, default=90)
     config = parser.parse_args()
+    if (config.windows or config.digest) and not config.model:
+        parser.error("--windows and --digest require --model")
     if min(config.tokens, config.test_seconds, config.model_seconds) < 1:
         parser.error("limits must be positive")
     config.image = subprocess.check_output(
@@ -51,7 +57,11 @@ def main():
         text=True,
     ).strip()
     try:
-        live = Ollama(config.model, config.model_seconds) if config.model else None
+        live = (
+            Ollama(config.model, config.model_seconds, config.windows, config.digest)
+            if config.model
+            else None
+        )
     except (OSError, ValueError, KeyError) as error:
         parser.error(f"Cannot use local Ollama: {error}")
     with closing(Artifacts()) as out:

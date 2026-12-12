@@ -33,7 +33,9 @@ def repair(work, provider, limit, config):
             reason = "token_limit"
             break
         context = {path: work.read(path) for path in ("solution.py", "test_public.py")}
-        context.update(public=latest["log"][-4000:], error=feedback)
+        # Keep wall-clock noise out of otherwise identical paired requests.
+        log = re.sub(r" in [0-9.]+s (?==+\s*\Z)", " in <time> ", latest["log"])
+        context.update(public=log[-4000:], error=feedback)
         step = {}
         steps.append(step)
         start = time.monotonic()
@@ -54,6 +56,8 @@ def repair(work, provider, limit, config):
             break
         finally:
             step["provider_seconds"] = round(time.monotonic() - start, 4)
+        if config.model:
+            step.update(context=context, raw_response=raw)
         if config.model or generated is not None:
             if type(generated) is not int or not 1 <= generated <= remaining:
                 step["error"] = "unverified_token_usage"
