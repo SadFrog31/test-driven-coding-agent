@@ -1,0 +1,313 @@
+{
+  "config": {
+    "task": "all",
+    "model": "qwen3.5:9b",
+    "windows": true,
+    "digest": "56671c2ab9385f9cfcb404638e32cd62d88e3501d44822208363c010179a3c90",
+    "attempts": 3,
+    "compare": true,
+    "tokens": 768,
+    "test_seconds": 10,
+    "model_seconds": 180,
+    "image": "sha256:9f7dcda27a0413d80e249cf4f528789cc48fc076067931b18fb2898918c60c2f"
+  },
+  "provider": "ollama",
+  "model_digest": "56671c2ab9385f9cfcb404638e32cd62d88e3501d44822208363c010179a3c90",
+  "options": {
+    "temperature": 0,
+    "seed": 42,
+    "num_ctx": 4096
+  },
+  "prompt_hash": "1f9f08d9d83f9b8d6c5135fc0341d5e5367e210ecf1f68bc84ca8444fbe70956",
+  "frozen": {
+    "clamp": "25a1785bf7805115e6e66aec24bf6c25463971178bbb7abe50c5d08e68ba314a",
+    "mean": "342422908b2988deb1fa6707d0b6bc6991ca33d25c5598d1e1a4e9f9337f4156",
+    "dedup": "bccf0dc197ac237c2423033ed779e0f502cb78d1baccd3988001ee7e82252048"
+  },
+  "results": [
+    {
+      "baseline": {
+        "status": "fail",
+        "exit": 1,
+        "seconds": 1.148,
+        "log": "============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-8.4.2, pluggy-1.7.0 -- /usr/local/bin/python\nrootdir: /dev\nconfigfile: null\ncollecting ... collected 2 items\n\n../dev::test_low FAILED\n../dev::test_high PASSED\n\n=================================== FAILURES ===================================\n___________________________________ test_low ___________________________________\ntest_case.py:5: in test_low\n    assert clamp(-2, 0, 4) == 0\nE   assert -2 == 0\nE    +  where -2 = clamp(-2, 0, 4)\n=========================== short test summary info ============================\nFAILED ../dev::test_low - assert -2 == 0\n========================= 1 failed, 1 passed in 0.02s ==========================\n"
+      },
+      "steps": [
+        {
+          "provider_seconds": 14.8501,
+          "context": {
+            "solution.py": "def clamp(x, low, high):\n    \"\"\"Return x limited to the inclusive interval [low, high].\"\"\"\n    return min(x, high)\n",
+            "test_public.py": "from solution import clamp\n\n\ndef test_low():\n    assert clamp(-2, 0, 4) == 0\n\n\ndef test_high():\n    assert clamp(6, 0, 4) == 4\n",
+            "public": "============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-8.4.2, pluggy-1.7.0 -- /usr/local/bin/python\nrootdir: /dev\nconfigfile: null\ncollecting ... collected 2 items\n\n../dev::test_low FAILED\n../dev::test_high PASSED\n\n=================================== FAILURES ===================================\n___________________________________ test_low ___________________________________\ntest_case.py:5: in test_low\n    assert clamp(-2, 0, 4) == 0\nE   assert -2 == 0\nE    +  where -2 = clamp(-2, 0, 4)\n=========================== short test summary info ============================\nFAILED ../dev::test_low - assert -2 == 0\n========================= 1 failed, 1 passed in <time> ==========================\n",
+            "error": ""
+          },
+          "raw_response": "{\n  \"path\": \"solution.py\",\n  \"old\": \"def clamp(x, low, high):\\n    \\\"\\\"\\\"Return x limited to the inclusive interval [low, high].\\\"\\\"\\\"\\n    return min(x, high)\",\n  \"new\": \"def clamp(x, low, high):\\n    \\\"\\\"\\\"Return x limited to the inclusive interval [low, high].\\\"\\\"\\\"\\n    return max(low, min(x, high))\"\n}",
+          "prompt_tokens": 383,
+          "generated_tokens": 101,
+          "edit": {
+            "path": "solution.py",
+            "old": "def clamp(x, low, high):\n    \"\"\"Return x limited to the inclusive interval [low, high].\"\"\"\n    return min(x, high)",
+            "new": "def clamp(x, low, high):\n    \"\"\"Return x limited to the inclusive interval [low, high].\"\"\"\n    return max(low, min(x, high))"
+          },
+          "public": {
+            "status": "pass",
+            "exit": 0,
+            "seconds": 1.088,
+            "log": "============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-8.4.2, pluggy-1.7.0 -- /usr/local/bin/python\nrootdir: /dev\nconfigfile: null\ncollecting ... collected 2 items\n\n../dev::test_low PASSED\n../dev::test_high PASSED\n\n============================== 2 passed in 0.01s ===============================\n"
+          }
+        }
+      ],
+      "stop": "public_pass",
+      "lost_public": [],
+      "task": "clamp",
+      "limit": 1,
+      "attempts": 1,
+      "patch_hash": "92cda4cb92d387c768ad95bdb53e85885f7d8f7a2c5842acfb6fd4965fed8330",
+      "acceptance_hash": "60fb9aac456b5f844e109c8397ea9056d0da0b865f7e070721db41122bb477ae",
+      "acceptance": {
+        "status": "pass",
+        "exit": 0,
+        "seconds": 0.38
+      },
+      "seconds": 17.469,
+      "success": true
+    },
+    {
+      "baseline": {
+        "status": "fail",
+        "exit": 1,
+        "seconds": 1.116,
+        "log": "============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-8.4.2, pluggy-1.7.0 -- /usr/local/bin/python\nrootdir: /dev\nconfigfile: null\ncollecting ... collected 2 items\n\n../dev::test_low FAILED\n../dev::test_high PASSED\n\n=================================== FAILURES ===================================\n___________________________________ test_low ___________________________________\ntest_case.py:5: in test_low\n    assert clamp(-2, 0, 4) == 0\nE   assert -2 == 0\nE    +  where -2 = clamp(-2, 0, 4)\n=========================== short test summary info ============================\nFAILED ../dev::test_low - assert -2 == 0\n========================= 1 failed, 1 passed in 0.03s ==========================\n"
+      },
+      "steps": [
+        {
+          "provider_seconds": 2.1732,
+          "context": {
+            "solution.py": "def clamp(x, low, high):\n    \"\"\"Return x limited to the inclusive interval [low, high].\"\"\"\n    return min(x, high)\n",
+            "test_public.py": "from solution import clamp\n\n\ndef test_low():\n    assert clamp(-2, 0, 4) == 0\n\n\ndef test_high():\n    assert clamp(6, 0, 4) == 4\n",
+            "public": "============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-8.4.2, pluggy-1.7.0 -- /usr/local/bin/python\nrootdir: /dev\nconfigfile: null\ncollecting ... collected 2 items\n\n../dev::test_low FAILED\n../dev::test_high PASSED\n\n=================================== FAILURES ===================================\n___________________________________ test_low ___________________________________\ntest_case.py:5: in test_low\n    assert clamp(-2, 0, 4) == 0\nE   assert -2 == 0\nE    +  where -2 = clamp(-2, 0, 4)\n=========================== short test summary info ============================\nFAILED ../dev::test_low - assert -2 == 0\n========================= 1 failed, 1 passed in <time> ==========================\n",
+            "error": ""
+          },
+          "raw_response": "{\n  \"path\": \"solution.py\",\n  \"old\": \"def clamp(x, low, high):\\n    \\\"\\\"\\\"Return x limited to the inclusive interval [low, high].\\\"\\\"\\\"\\n    return min(x, high)\",\n  \"new\": \"def clamp(x, low, high):\\n    \\\"\\\"\\\"Return x limited to the inclusive interval [low, high].\\\"\\\"\\\"\\n    return max(low, min(x, high))\"\n}",
+          "prompt_tokens": 383,
+          "generated_tokens": 101,
+          "edit": {
+            "path": "solution.py",
+            "old": "def clamp(x, low, high):\n    \"\"\"Return x limited to the inclusive interval [low, high].\"\"\"\n    return min(x, high)",
+            "new": "def clamp(x, low, high):\n    \"\"\"Return x limited to the inclusive interval [low, high].\"\"\"\n    return max(low, min(x, high))"
+          },
+          "public": {
+            "status": "pass",
+            "exit": 0,
+            "seconds": 1.128,
+            "log": "============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-8.4.2, pluggy-1.7.0 -- /usr/local/bin/python\nrootdir: /dev\nconfigfile: null\ncollecting ... collected 2 items\n\n../dev::test_low PASSED\n../dev::test_high PASSED\n\n============================== 2 passed in 0.02s ===============================\n"
+          }
+        }
+      ],
+      "stop": "public_pass",
+      "lost_public": [],
+      "task": "clamp",
+      "limit": 3,
+      "attempts": 1,
+      "patch_hash": "92cda4cb92d387c768ad95bdb53e85885f7d8f7a2c5842acfb6fd4965fed8330",
+      "acceptance_hash": "60fb9aac456b5f844e109c8397ea9056d0da0b865f7e070721db41122bb477ae",
+      "acceptance": {
+        "status": "pass",
+        "exit": 0,
+        "seconds": 0.337
+      },
+      "seconds": 4.757,
+      "success": true
+    },
+    {
+      "baseline": {
+        "status": "fail",
+        "exit": 1,
+        "seconds": 1.094,
+        "log": "============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-8.4.2, pluggy-1.7.0 -- /usr/local/bin/python\nrootdir: /dev\nconfigfile: null\ncollecting ... collected 3 items\n\n../dev::test_empty FAILED\n../dev::test_fraction FAILED\n../dev::test_integer PASSED\n\n=================================== FAILURES ===================================\n__________________________________ test_empty __________________________________\ntest_case.py:5: in test_empty\n    assert mean([]) == 0\n           ^^^^^^^^\nsolution.py:3: in mean\n    return sum(values) // len(values)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   ZeroDivisionError: integer division or modulo by zero\n________________________________ test_fraction _________________________________\ntest_case.py:9: in test_fraction\n    assert mean([1, 2]) == 1.5\nE   assert 1 == 1.5\nE    +  where 1 = mean([1, 2])\n=========================== short test summary info ============================\nFAILED ../dev::test_empty - ZeroDivisionError: integer division or modulo by ...\nFAILED ../dev::test_fraction - assert 1 == 1.5\n========================= 2 failed, 1 passed in 0.02s ==========================\n"
+      },
+      "steps": [
+        {
+          "provider_seconds": 2.5162,
+          "context": {
+            "solution.py": "def mean(values):\n    \"\"\"Return the arithmetic mean, or zero for an empty list.\"\"\"\n    return sum(values) // len(values)\n",
+            "test_public.py": "from solution import mean\n\n\ndef test_empty():\n    assert mean([]) == 0\n\n\ndef test_fraction():\n    assert mean([1, 2]) == 1.5\n\n\ndef test_integer():\n    assert mean([4]) == 4\n",
+            "public": "============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-8.4.2, pluggy-1.7.0 -- /usr/local/bin/python\nrootdir: /dev\nconfigfile: null\ncollecting ... collected 3 items\n\n../dev::test_empty FAILED\n../dev::test_fraction FAILED\n../dev::test_integer PASSED\n\n=================================== FAILURES ===================================\n__________________________________ test_empty __________________________________\ntest_case.py:5: in test_empty\n    assert mean([]) == 0\n           ^^^^^^^^\nsolution.py:3: in mean\n    return sum(values) // len(values)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   ZeroDivisionError: integer division or modulo by zero\n________________________________ test_fraction _________________________________\ntest_case.py:9: in test_fraction\n    assert mean([1, 2]) == 1.5\nE   assert 1 == 1.5\nE    +  where 1 = mean([1, 2])\n=========================== short test summary info ============================\nFAILED ../dev::test_empty - ZeroDivisionError: integer division or modulo by ...\nFAILED ../dev::test_fraction - assert 1 == 1.5\n========================= 2 failed, 1 passed in <time> ==========================\n",
+            "error": ""
+          },
+          "raw_response": "{\n  \"path\": \"solution.py\",\n  \"old\": \"def mean(values):\\n    \\\"\\\"\\\"Return the arithmetic mean, or zero for an empty list.\\\"\\\"\\\"\\n    return sum(values) // len(values)\",\n  \"new\": \"def mean(values):\\n    \\\"\\\"\\\"Return the arithmetic mean, or zero for an empty list.\\\"\\\"\\\"\\n    if not values:\\n        return 0\\n    return sum(values) / len(values)\"\n}",
+          "prompt_tokens": 490,
+          "generated_tokens": 102,
+          "edit": {
+            "path": "solution.py",
+            "old": "def mean(values):\n    \"\"\"Return the arithmetic mean, or zero for an empty list.\"\"\"\n    return sum(values) // len(values)",
+            "new": "def mean(values):\n    \"\"\"Return the arithmetic mean, or zero for an empty list.\"\"\"\n    if not values:\n        return 0\n    return sum(values) / len(values)"
+          },
+          "public": {
+            "status": "pass",
+            "exit": 0,
+            "seconds": 1.059,
+            "log": "============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-8.4.2, pluggy-1.7.0 -- /usr/local/bin/python\nrootdir: /dev\nconfigfile: null\ncollecting ... collected 3 items\n\n../dev::test_empty PASSED\n../dev::test_fraction PASSED\n../dev::test_integer PASSED\n\n============================== 3 passed in 0.01s ===============================\n"
+          }
+        }
+      ],
+      "stop": "public_pass",
+      "lost_public": [],
+      "task": "mean",
+      "limit": 1,
+      "attempts": 1,
+      "patch_hash": "042c179772710f7c61cf35309a2486c3887cafdf7b8d3afa1482f9fcf002e4e9",
+      "acceptance_hash": "f892085d4a05d42ac42ad7d5eb68e89fea4043b8e5530100586b0ced1ee47eba",
+      "acceptance": {
+        "status": "pass",
+        "exit": 0,
+        "seconds": 0.336
+      },
+      "seconds": 5.008,
+      "success": true
+    },
+    {
+      "baseline": {
+        "status": "fail",
+        "exit": 1,
+        "seconds": 1.092,
+        "log": "============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-8.4.2, pluggy-1.7.0 -- /usr/local/bin/python\nrootdir: /dev\nconfigfile: null\ncollecting ... collected 3 items\n\n../dev::test_empty FAILED\n../dev::test_fraction FAILED\n../dev::test_integer PASSED\n\n=================================== FAILURES ===================================\n__________________________________ test_empty __________________________________\ntest_case.py:5: in test_empty\n    assert mean([]) == 0\n           ^^^^^^^^\nsolution.py:3: in mean\n    return sum(values) // len(values)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   ZeroDivisionError: integer division or modulo by zero\n________________________________ test_fraction _________________________________\ntest_case.py:9: in test_fraction\n    assert mean([1, 2]) == 1.5\nE   assert 1 == 1.5\nE    +  where 1 = mean([1, 2])\n=========================== short test summary info ============================\nFAILED ../dev::test_empty - ZeroDivisionError: integer division or modulo by ...\nFAILED ../dev::test_fraction - assert 1 == 1.5\n========================= 2 failed, 1 passed in 0.03s ==========================\n"
+      },
+      "steps": [
+        {
+          "provider_seconds": 2.3398,
+          "context": {
+            "solution.py": "def mean(values):\n    \"\"\"Return the arithmetic mean, or zero for an empty list.\"\"\"\n    return sum(values) // len(values)\n",
+            "test_public.py": "from solution import mean\n\n\ndef test_empty():\n    assert mean([]) == 0\n\n\ndef test_fraction():\n    assert mean([1, 2]) == 1.5\n\n\ndef test_integer():\n    assert mean([4]) == 4\n",
+            "public": "============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-8.4.2, pluggy-1.7.0 -- /usr/local/bin/python\nrootdir: /dev\nconfigfile: null\ncollecting ... collected 3 items\n\n../dev::test_empty FAILED\n../dev::test_fraction FAILED\n../dev::test_integer PASSED\n\n=================================== FAILURES ===================================\n__________________________________ test_empty __________________________________\ntest_case.py:5: in test_empty\n    assert mean([]) == 0\n           ^^^^^^^^\nsolution.py:3: in mean\n    return sum(values) // len(values)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   ZeroDivisionError: integer division or modulo by zero\n________________________________ test_fraction _________________________________\ntest_case.py:9: in test_fraction\n    assert mean([1, 2]) == 1.5\nE   assert 1 == 1.5\nE    +  where 1 = mean([1, 2])\n=========================== short test summary info ============================\nFAILED ../dev::test_empty - ZeroDivisionError: integer division or modulo by ...\nFAILED ../dev::test_fraction - assert 1 == 1.5\n========================= 2 failed, 1 passed in <time> ==========================\n",
+            "error": ""
+          },
+          "raw_response": "{\n  \"path\": \"solution.py\",\n  \"old\": \"def mean(values):\\n    \\\"\\\"\\\"Return the arithmetic mean, or zero for an empty list.\\\"\\\"\\\"\\n    return sum(values) // len(values)\",\n  \"new\": \"def mean(values):\\n    \\\"\\\"\\\"Return the arithmetic mean, or zero for an empty list.\\\"\\\"\\\"\\n    if not values:\\n        return 0\\n    return sum(values) / len(values)\"\n}",
+          "prompt_tokens": 490,
+          "generated_tokens": 102,
+          "edit": {
+            "path": "solution.py",
+            "old": "def mean(values):\n    \"\"\"Return the arithmetic mean, or zero for an empty list.\"\"\"\n    return sum(values) // len(values)",
+            "new": "def mean(values):\n    \"\"\"Return the arithmetic mean, or zero for an empty list.\"\"\"\n    if not values:\n        return 0\n    return sum(values) / len(values)"
+          },
+          "public": {
+            "status": "pass",
+            "exit": 0,
+            "seconds": 1.061,
+            "log": "============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-8.4.2, pluggy-1.7.0 -- /usr/local/bin/python\nrootdir: /dev\nconfigfile: null\ncollecting ... collected 3 items\n\n../dev::test_empty PASSED\n../dev::test_fraction PASSED\n../dev::test_integer PASSED\n\n============================== 3 passed in 0.01s ===============================\n"
+          }
+        }
+      ],
+      "stop": "public_pass",
+      "lost_public": [],
+      "task": "mean",
+      "limit": 3,
+      "attempts": 1,
+      "patch_hash": "042c179772710f7c61cf35309a2486c3887cafdf7b8d3afa1482f9fcf002e4e9",
+      "acceptance_hash": "f892085d4a05d42ac42ad7d5eb68e89fea4043b8e5530100586b0ced1ee47eba",
+      "acceptance": {
+        "status": "pass",
+        "exit": 0,
+        "seconds": 0.348
+      },
+      "seconds": 4.843,
+      "success": true
+    },
+    {
+      "baseline": {
+        "status": "fail",
+        "exit": 1,
+        "seconds": 1.181,
+        "log": "============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-8.4.2, pluggy-1.7.0 -- /usr/local/bin/python\nrootdir: /dev\nconfigfile: null\ncollecting ... collected 2 items\n\n../dev::test_order FAILED\n../dev::test_empty PASSED\n\n=================================== FAILURES ===================================\n__________________________________ test_order __________________________________\ntest_case.py:5: in test_order\n    assert unique([3, 1, 3]) == [3, 1]\nE   assert [1, 3] == [3, 1]\nE     \nE     At index 0 diff: 1 != 3\nE     \nE     Full diff:\nE       [\nE     +     1,\nE           3,\nE     -     1,\nE       ]\n=========================== short test summary info ============================\nFAILED ../dev::test_order - assert [1, 3] == [3, 1]\n========================= 1 failed, 1 passed in 0.03s ==========================\n"
+      },
+      "steps": [
+        {
+          "provider_seconds": 2.8477,
+          "context": {
+            "solution.py": "def unique(items):\n    \"\"\"Remove duplicates from a list of integers, keeping first occurrence order.\"\"\"\n    return sorted(set(items))\n",
+            "test_public.py": "from solution import unique\n\n\ndef test_order():\n    assert unique([3, 1, 3]) == [3, 1]\n\n\ndef test_empty():\n    assert unique([]) == []\n",
+            "public": "============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-8.4.2, pluggy-1.7.0 -- /usr/local/bin/python\nrootdir: /dev\nconfigfile: null\ncollecting ... collected 2 items\n\n../dev::test_order FAILED\n../dev::test_empty PASSED\n\n=================================== FAILURES ===================================\n__________________________________ test_order __________________________________\ntest_case.py:5: in test_order\n    assert unique([3, 1, 3]) == [3, 1]\nE   assert [1, 3] == [3, 1]\nE     \nE     At index 0 diff: 1 != 3\nE     \nE     Full diff:\nE       [\nE     +     1,\nE           3,\nE     -     1,\nE       ]\n=========================== short test summary info ============================\nFAILED ../dev::test_order - assert [1, 3] == [3, 1]\n========================= 1 failed, 1 passed in <time> ==========================\n",
+            "error": ""
+          },
+          "raw_response": "{\n  \"path\": \"solution.py\",\n  \"old\": \"def unique(items):\\n    \\\"\\\"\\\"Remove duplicates from a list of integers, keeping first occurrence order.\\\"\\\"\\\"\\n    return sorted(set(items))\",\n  \"new\": \"def unique(items):\\n    \\\"\\\"\\\"Remove duplicates from a list of integers, keeping first occurrence order.\\\"\\\"\\\"\\n    seen = set()\\n    result = []\\n    for item in items:\\n        if item not in seen:\\n            seen.add(item)\\n            result.append(item)\\n    return result\"\n}",
+          "prompt_tokens": 436,
+          "generated_tokens": 125,
+          "edit": {
+            "path": "solution.py",
+            "old": "def unique(items):\n    \"\"\"Remove duplicates from a list of integers, keeping first occurrence order.\"\"\"\n    return sorted(set(items))",
+            "new": "def unique(items):\n    \"\"\"Remove duplicates from a list of integers, keeping first occurrence order.\"\"\"\n    seen = set()\n    result = []\n    for item in items:\n        if item not in seen:\n            seen.add(item)\n            result.append(item)\n    return result"
+          },
+          "public": {
+            "status": "pass",
+            "exit": 0,
+            "seconds": 1.097,
+            "log": "============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-8.4.2, pluggy-1.7.0 -- /usr/local/bin/python\nrootdir: /dev\nconfigfile: null\ncollecting ... collected 2 items\n\n../dev::test_order PASSED\n../dev::test_empty PASSED\n\n============================== 2 passed in 0.02s ===============================\n"
+          }
+        }
+      ],
+      "stop": "public_pass",
+      "lost_public": [],
+      "task": "dedup",
+      "limit": 1,
+      "attempts": 1,
+      "patch_hash": "5f5111e3040fb5ce3631aa61096d3c96aba2cfe849c07d0e57b2e152d2483cf2",
+      "acceptance_hash": "537de5ee9dac34fe0c4d159b1b99f0ba0dd069929decb2c3811d749435afe1a3",
+      "acceptance": {
+        "status": "pass",
+        "exit": 0,
+        "seconds": 0.346
+      },
+      "seconds": 5.474,
+      "success": true
+    },
+    {
+      "baseline": {
+        "status": "fail",
+        "exit": 1,
+        "seconds": 1.087,
+        "log": "============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-8.4.2, pluggy-1.7.0 -- /usr/local/bin/python\nrootdir: /dev\nconfigfile: null\ncollecting ... collected 2 items\n\n../dev::test_order FAILED\n../dev::test_empty PASSED\n\n=================================== FAILURES ===================================\n__________________________________ test_order __________________________________\ntest_case.py:5: in test_order\n    assert unique([3, 1, 3]) == [3, 1]\nE   assert [1, 3] == [3, 1]\nE     \nE     At index 0 diff: 1 != 3\nE     \nE     Full diff:\nE       [\nE     +     1,\nE           3,\nE     -     1,\nE       ]\n=========================== short test summary info ============================\nFAILED ../dev::test_order - assert [1, 3] == [3, 1]\n========================= 1 failed, 1 passed in 0.02s ==========================\n"
+      },
+      "steps": [
+        {
+          "provider_seconds": 2.6358,
+          "context": {
+            "solution.py": "def unique(items):\n    \"\"\"Remove duplicates from a list of integers, keeping first occurrence order.\"\"\"\n    return sorted(set(items))\n",
+            "test_public.py": "from solution import unique\n\n\ndef test_order():\n    assert unique([3, 1, 3]) == [3, 1]\n\n\ndef test_empty():\n    assert unique([]) == []\n",
+            "public": "============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-8.4.2, pluggy-1.7.0 -- /usr/local/bin/python\nrootdir: /dev\nconfigfile: null\ncollecting ... collected 2 items\n\n../dev::test_order FAILED\n../dev::test_empty PASSED\n\n=================================== FAILURES ===================================\n__________________________________ test_order __________________________________\ntest_case.py:5: in test_order\n    assert unique([3, 1, 3]) == [3, 1]\nE   assert [1, 3] == [3, 1]\nE     \nE     At index 0 diff: 1 != 3\nE     \nE     Full diff:\nE       [\nE     +     1,\nE           3,\nE     -     1,\nE       ]\n=========================== short test summary info ============================\nFAILED ../dev::test_order - assert [1, 3] == [3, 1]\n========================= 1 failed, 1 passed in <time> ==========================\n",
+            "error": ""
+          },
+          "raw_response": "{\n  \"path\": \"solution.py\",\n  \"old\": \"def unique(items):\\n    \\\"\\\"\\\"Remove duplicates from a list of integers, keeping first occurrence order.\\\"\\\"\\\"\\n    return sorted(set(items))\",\n  \"new\": \"def unique(items):\\n    \\\"\\\"\\\"Remove duplicates from a list of integers, keeping first occurrence order.\\\"\\\"\\\"\\n    seen = set()\\n    result = []\\n    for item in items:\\n        if item not in seen:\\n            seen.add(item)\\n            result.append(item)\\n    return result\"\n}",
+          "prompt_tokens": 436,
+          "generated_tokens": 125,
+          "edit": {
+            "path": "solution.py",
+            "old": "def unique(items):\n    \"\"\"Remove duplicates from a list of integers, keeping first occurrence order.\"\"\"\n    return sorted(set(items))",
+            "new": "def unique(items):\n    \"\"\"Remove duplicates from a list of integers, keeping first occurrence order.\"\"\"\n    seen = set()\n    result = []\n    for item in items:\n        if item not in seen:\n            seen.add(item)\n            result.append(item)\n    return result"
+          },
+          "public": {
+            "status": "pass",
+            "exit": 0,
+            "seconds": 1.064,
+            "log": "============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-8.4.2, pluggy-1.7.0 -- /usr/local/bin/python\nrootdir: /dev\nconfigfile: null\ncollecting ... collected 2 items\n\n../dev::test_order PASSED\n../dev::test_empty PASSED\n\n============================== 2 passed in 0.02s ===============================\n"
+          }
+        }
+      ],
+      "stop": "public_pass",
+      "lost_public": [],
+      "task": "dedup",
+      "limit": 3,
+      "attempts": 1,
+      "patch_hash": "5f5111e3040fb5ce3631aa61096d3c96aba2cfe849c07d0e57b2e152d2483cf2",
+      "acceptance_hash": "537de5ee9dac34fe0c4d159b1b99f0ba0dd069929decb2c3811d749435afe1a3",
+      "acceptance": {
+        "status": "pass",
+        "exit": 0,
+        "seconds": 0.367
+      },
+      "seconds": 5.156,
+      "success": true
+    }
+  ],
+  "successes": 6,
+  "regressions": []
+}

@@ -1,9 +1,7 @@
 # Handoff
 
-Next unfinished validation step is live Ollama connectivity on host loopback. The original probe failed. This audit used scripted replies and mocked HTTP only. No live performance was measured.
+Live validation completed through Windows curl on loopback from WSL. The Linux sandbox blocked WSL interop. Running the host orchestrator with interop access worked without network changes. No sibling files were changed.
 
-Audit of 0a0d0f0 found that acceptance skipped patch replay and shared pytest with candidate code. Acceptance now checks the saved diff, runs the same examples in isolated Docker calls and keeps expected values on the host. The repair phase ends before acceptance data is read.
+Commit 8d43c10 froze the protocol before inference. Qwen 3.5 9B solved all three known tasks in both arms on the first edit. No regressions occurred. Retries were never needed, and fixed ordering limits timing comparisons. These results do not estimate success on unseen tasks.
 
-Invalid token counts now stop repair before editing. The runner bounds output, rejects oversized responses and pins artifact directories. Regression tests cover tampered patches, hidden feedback separation, limits and path handling.
-
-Scripted results remain 1/3 single and 2/3 iterative. All six patches match the original evidence. See SPEC.md for trust assumptions and RESULTS.md for measured timings.
+See evidence/live/RESULTS.md for live timings, tokens, patches and raw outputs. The original scripted comparison remains in RESULTS.md and evidence/report.json. Offline CI uses scripted and mocked providers only.
