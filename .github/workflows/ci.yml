@@ -1,0 +1,22 @@
+name: Agent checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Warm locked dependencies and pinned runner image
+        run: |
+          python -m pip install uv==0.11.29
+          uv sync --locked
+          docker pull "$(awk 'NR == 1 {print $2}' Dockerfile)"
+      - name: Lint, test and run isolated acceptance checks
+        run: scripts/ci

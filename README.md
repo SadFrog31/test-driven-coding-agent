@@ -46,3 +46,12 @@ The development pin and lock select pytest 9.2.0 for Python 3.12. [CVE-2025-7117
 After changing the lock, warm the caches again and run `scripts/ci`. CI gives host pytest a private temporary root. `scripts/build` syncs the locked environment before staging its installed wheel contents into `/opt/packages`. The Docker probe checks the imported pytest path, version and distribution metadata against the host. Rebuild existing local images before use.
 
 With `-c /dev/null`, pytest 9.2.0 roots the public suite at the working directory. Verbose IDs now use `test_case.py::`, which the lost-pass check recognizes. Historical 8.4.2 logs used `../dev::` and remain unchanged. The [sandbox limits](SPEC.md#boundaries) and independent JSON acceptance after patch replay remain necessary even when the dependency audit passes.
+
+## Acceptance suite versions
+
+The published comparisons above used [v1 dedup](acceptance/v1/dedup.json).
+Its ordered example also accepts the buggy sorted implementation. The
+current [v2 suite](acceptance/dedup.json) adds an unsorted example to
+distinguish first occurrence order from sorting. Historical results remain
+v1 measurements. Run `scripts/ci` with the documented caches to check that
+all three original solutions execute but fail independent acceptance.

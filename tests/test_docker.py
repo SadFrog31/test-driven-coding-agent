@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 
+from agent.__main__ import TASKS
 from agent.loop import passed
 from agent.sandbox import execute
 
@@ -102,3 +103,18 @@ print('=== 1 passed in 0.01s ===')
 raise SystemExit(0)
 """
     assert execute(IMAGE, 10, candidate, suite, hidden=True)["status"] == "fail"
+
+
+@pytest.mark.parametrize("task", TASKS)
+def test_original_fails_acceptance(task):
+    source = (Path("tasks") / task / "solution.py").read_text()
+    suite = (Path("acceptance") / f"{task}.json").read_text()
+    result = execute(IMAGE, 10, source, suite, hidden=True)
+    # A runner error or exception must not count as catching the bug.
+    assert (result["exit"], result["status"]) == (0, "fail")
+
+
+def test_order_preserving_dedup_passes():
+    suite = Path("acceptance/dedup.json").read_text()
+    source = "def unique(items): return list(dict.fromkeys(items))"
+    assert execute(IMAGE, 10, source, suite, hidden=True)["status"] == "pass"

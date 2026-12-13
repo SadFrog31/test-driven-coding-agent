@@ -24,3 +24,11 @@ pushed `0bb8af4`.
 
 These local results cover the checks run and do not establish complete
 sandbox security.
+
+## Order-sensitive acceptance
+
+The v2 dedup check adds an unsorted input. The original suite remains
+in acceptance/v1. Local lint, formatting and 47 host tests passed.
+Ten Docker tests collected, including the three buggy originals and a
+correct dedup control. Docker socket access was denied before the build.
+No updated acceptance rate, hosted CI run or model result is claimed.

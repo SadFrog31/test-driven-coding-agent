@@ -320,7 +320,12 @@ def test_overlapping_edit():
 
 @pytest.mark.parametrize(
     "log, status",
-    [("[[true,2,3]]", "fail"), ("[[1.0,2,3]]", "fail"), ("[[1,2,3]]", "pass")],
+    [
+        ("[[true,2,3],[3,1,2]]", "fail"),
+        ("[[1.0,2,3],[3,1,2]]", "fail"),
+        ("[[1,2,3],[1,2,3]]", "fail"),
+        ("[[1,2,3],[3,1,2]]", "pass"),
+    ],
 )
 def test_nested_integer_acceptance(monkeypatch, log, status):
     from unittest.mock import MagicMock
