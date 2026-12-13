@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="320" viewBox="0 0 720 320" role="img" aria-labelledby="name detail">
+<title id="name">Scripted mean repair</title>
+<desc id="detail">The first edit retained floor division. After the fractional test failed, the second edit used true division. The saved patch passed acceptance.</desc>
+<defs>
+  <linearGradient id="navy" x2="1" y2=".6">
+    <stop stop-color="#132f52"/><stop offset="1" stop-color="#071829"/>
+  </linearGradient>
+  <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+    <circle cx="10" cy="10" r="1.2" fill="#6294bd" opacity=".22"/>
+  </pattern>
+</defs>
+<rect x="0" y="0" width="720" height="320" rx="20" fill="url(#navy)" stroke="none" stroke-width="2"/>
+<rect x="0" y="0" width="720" height="320" rx="20" fill="url(#grid)" stroke="none" stroke-width="2"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="36" y="52" font-size="35" fill="#8fcaff" text-anchor="start" font-weight="700">Scripted repair</text>
+<text x="680" y="52" font-size="34" fill="#f4f8ff" text-anchor="end" font-weight="700">mean([1, 2])</text>
+<path d="M34 74H686" fill="none" stroke="#5898cb" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M51 112V266" fill="none" stroke="#8fcaff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="51" cy="112" r="10" fill="#ffcc85"/>
+<text x="81" y="123" font-size="32" fill="#f4f8ff" text-anchor="start" font-weight="700">Edit 1</text>
+<text x="232" y="123" font-size="32" fill="#8fcaff" text-anchor="start" font-weight="700">3 // 2 = 1</text>
+<text x="678" y="123" font-size="32" fill="#ffcc85" text-anchor="end" font-weight="700">Test failed</text>
+<circle cx="51" cy="188" r="10" fill="#76f0d7"/>
+<text x="81" y="199" font-size="32" fill="#f4f8ff" text-anchor="start" font-weight="700">Edit 2</text>
+<text x="232" y="199" font-size="32" fill="#8fcaff" text-anchor="start" font-weight="700">3 / 2 = 1.5</text>
+<text x="678" y="199" font-size="32" fill="#76f0d7" text-anchor="end" font-weight="700">Tests passed</text>
+<circle cx="51" cy="264" r="10" fill="#76f0d7"/>
+<text x="81" y="275" font-size="32" fill="#f4f8ff" text-anchor="start" font-weight="700">Replay</text>
+<text x="232" y="275" font-size="32" fill="#8fcaff" text-anchor="start" font-weight="700">Saved patch</text>
+<text x="678" y="275" font-size="32" fill="#76f0d7" text-anchor="end" font-weight="700">Accepted</text>
+</g>
+</svg>
