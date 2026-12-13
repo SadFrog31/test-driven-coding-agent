@@ -3,15 +3,22 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
+from agent.loop import passed
 from agent.sandbox import execute
 
 IMAGE = "tdca-tests:local"
 
 
 def test_runtime():
-    probe = """import os
+    probe = f"""import os
+import pytest
+from importlib.metadata import version
 
 def test_policy():
+    assert pytest.__version__ == version("pytest") == {pytest.__version__!r}
+    assert pytest.__file__ == "/opt/packages/pytest/__init__.py"
     assert os.getuid()==65534
     assert os.listdir('/sys/class/net')==['lo']
     assert not os.path.exists('/var/run/docker.sock')
@@ -24,6 +31,7 @@ def test_policy():
 """
     result = execute(IMAGE, 10, "", probe)
     assert result["status"] == "pass", result
+    assert passed(result) == {"test_policy"}, result
 
 
 def test_timeout():

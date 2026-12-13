@@ -1,5 +1,8 @@
 #!/bin/sh
 set -eu
+PYTEST_DEBUG_TEMPROOT=$(mktemp -d)
+export PYTEST_DEBUG_TEMPROOT
+trap 'rm -rf "$PYTEST_DEBUG_TEMPROOT"' EXIT
 uv sync --offline --locked --no-python-downloads
 .venv/bin/ruff check .
 .venv/bin/ruff format --check .

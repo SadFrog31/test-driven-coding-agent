@@ -1,10 +1,11 @@
 #!/bin/bash
 set -eu
+uv sync --offline --locked --no-python-downloads
 docker image inspect "$(awk 'NR == 1 {print $2}' Dockerfile)" >/dev/null
 context=$(mktemp -d)
 trap 'rm -rf "$context"' EXIT
 cp Dockerfile scripts/runner.py "$context/"
 mkdir "$context/packages"
-cp -r .venv/lib/python3.12/site-packages/{_pytest,pytest,pluggy,pluggy-*.dist-info,iniconfig,packaging,pygments,py.py} "$context/packages/"
+cp -r .venv/lib/python3.12/site-packages/{_pytest,pytest,pytest-*.dist-info,pluggy,pluggy-*.dist-info,iniconfig,packaging,pygments,py.py} "$context/packages/"
 find "$context/packages" -name "*.pyc" -delete
 docker build --network=none --pull=false -t tdca-tests:local "$context"
