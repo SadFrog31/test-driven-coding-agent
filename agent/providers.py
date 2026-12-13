@@ -32,7 +32,12 @@ def request(endpoint, body, seconds):
             response = conn.getresponse()
             if response.status != 200:
                 raise ValueError(f"Ollama HTTP {response.status}")
+            length = response.length
+            if length is not None and length > 1048576:
+                raise ValueError("oversized response")
             payload = response.read(1048577)
+            if length is not None and len(payload) != length:
+                raise ValueError("incomplete response")
             if len(payload) > 1048576:
                 raise ValueError("oversized Ollama response")
             return json.loads(payload)

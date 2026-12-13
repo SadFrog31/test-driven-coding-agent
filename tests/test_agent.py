@@ -1,3 +1,4 @@
+import http.client
 import json
 from types import SimpleNamespace
 
@@ -237,6 +238,7 @@ def test_response_size_and_deadline(monkeypatch):
 
     class Stub:
         status = 200
+        length = None
 
         def __init__(self, *args, **kwargs):
             pass
@@ -306,3 +308,63 @@ def test_windows_loopback_pinning(monkeypatch):
     tag["digest"] = "changed"
     with pytest.raises(ValueError):
         model.propose(1, {}, 14, 8)
+
+
+def test_overlapping_edit():
+    work = tools.Workspace("dedup")
+    work.source = "aaa\n"
+    with pytest.raises(ValueError):
+        work.patch({"path": "solution.py", "old": "aa", "new": "X"})
+    assert work.source == "aaa\n"
+
+
+@pytest.mark.parametrize(
+    "log, status",
+    [("[[true,2,3]]", "fail"), ("[[1.0,2,3]]", "fail"), ("[[1,2,3]]", "pass")],
+)
+def test_nested_integer_acceptance(monkeypatch, log, status):
+    from unittest.mock import MagicMock
+
+    monkeypatch.setattr(sandbox.subprocess, "Popen", MagicMock())
+    monkeypatch.setattr(sandbox, "collect", lambda *_: (0, log))
+    tests = tools.read_fixed(("acceptance",), "dedup.json")
+    assert sandbox.execute("mock", 1, "", tests, hidden=True)["status"] == status
+
+
+@pytest.mark.parametrize(
+    "headers,body,error",
+    [
+        (b"Content-Length: 12", b"{}", ValueError),
+        (b"Content-Length: 1048577", b"{}", ValueError),
+        (b"Content-Length: 2", b"{}", None),
+        (b"Content-Length: 1048576", b"{}" + b" " * 1048574, None),
+        (b"Transfer-Encoding: chunked", b"2\r\n{}\r\n0\r\n\r\n", None),
+        (b"Transfer-Encoding: chunked", b"2\r\n{}\r\n", http.client.IncompleteRead),
+        (b"Connection: close", b"{}", None),
+    ],
+    ids=[
+        "short",
+        "oversized",
+        "complete",
+        "limit",
+        "chunked",
+        "truncated_chunk",
+        "eof",
+    ],
+)
+def test_native_framing(headers, body, error):
+    from io import BytesIO
+    from unittest.mock import patch
+
+    def request():
+        return providers.request("tags", None, 2)
+
+    with patch("socket.create_connection") as connect:
+        connect.return_value.makefile.return_value = BytesIO(
+            b"HTTP/1.1 200 OK\r\n" + headers + b"\r\n\r\n" + body
+        )
+        if error:
+            with pytest.raises(error):
+                request()
+        else:
+            assert request() == {}

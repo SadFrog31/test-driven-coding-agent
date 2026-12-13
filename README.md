@@ -34,3 +34,7 @@ For Windows Ollama from WSL, follow the [frozen command](evidence/live/PROTOCOL.
 The CLI prints the output directory followed by task, attempt cap, attempts used, public stop reason, acceptance verdict and seconds. Exit 0 requires every row to succeed. The scripted comparison intentionally exits 1. Inspect `report.json` and the cumulative unified diffs. Check a patch with `git apply --check evidence/mean-3.patch`. Acceptance replays the saved patch in a disposable copy. The checkout stays unchanged.
 
 [Specification](SPEC.md) · [Scripted results](RESULTS.md) · [Live results](evidence/live/RESULTS.md) · [Handoff](STATUS.md)
+
+## Validation details
+
+Literal edit anchors must occur once, including overlapping occurrences. Host acceptance compares nested integer results by type and value. For floating-point expectations, an equal JSON integer or float is allowed. Booleans cannot substitute for numbers. The native model client rejects incomplete fixed-length responses before parsing JSON.

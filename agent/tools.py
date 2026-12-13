@@ -62,7 +62,8 @@ class Workspace:
             edit["path"] != "solution.py"
             or not old
             or old == new
-            or self.source.count(old) != 1
+            or old not in self.source
+            or self.source.find(old) != self.source.rfind(old)
         ):
             raise ValueError("require one unique replacement in solution.py")
         candidate = self.source.replace(old, new, 1)

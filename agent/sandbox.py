@@ -60,6 +60,25 @@ def collect(process, deadline):
     )
 
 
+def matches(actual, expected):
+    """Match nested JSON results without treating booleans as numbers."""
+    if isinstance(expected, list):
+        return (
+            isinstance(actual, list)
+            and len(actual) == len(expected)
+            and all(matches(a, e) for a, e in zip(actual, expected, strict=True))
+        )
+    if isinstance(expected, dict):
+        return (
+            isinstance(actual, dict)
+            and actual.keys() == expected.keys()
+            and all(matches(actual[k], v) for k, v in expected.items())
+        )
+    if type(expected) is float:
+        return type(actual) in (int, float) and actual == expected
+    return type(actual) is type(expected) and actual == expected
+
+
 def execute(image, seconds, source, tests, *, hidden=False):
     started = time.monotonic()
     name = "tdca-" + uuid.uuid4().hex
@@ -89,7 +108,7 @@ def execute(image, seconds, source, tests, *, hidden=False):
                 }.get(code, "runner_error")
                 if hidden and code == 0:
                     try:
-                        if json.loads(log) != expected:
+                        if not matches(json.loads(log), expected):
                             status = "fail"
                     except (ValueError, RecursionError):
                         status = "fail"
