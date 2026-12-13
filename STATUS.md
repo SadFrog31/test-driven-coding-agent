@@ -8,4 +8,19 @@ See evidence/live/RESULTS.md for live timings, tokens, patches and raw outputs. 
 
 ## Audit follow-up
 
-Native HTTP checks reject short replies. The edit guard rejects overlapping matches and host acceptance checks nested integer types. Saved edits still reconstruct all twelve recorded patches. No inference or task rerun occurred. Docker socket access was denied, so runtime isolation, acceptance and cleanup remain unverified for this revision.
+Native HTTP checks reject short replies. The edit guard rejects overlapping matches and host acceptance checks nested integer types. Saved edits still reconstruct all twelve recorded patches. No inference or task rerun occurred.
+
+During the restricted Codex review, Docker socket access was denied.
+That attempt could not verify runtime isolation, acceptance or cleanup.
+
+### User verification of `0bb8af4`
+
+The user later ran the checks in their Ubuntu/WSL terminal. At the time
+of the run, `uv audit --locked` reported no known vulnerabilities in
+the seven packages audited. All 46 unit tests passed. The container
+image rebuilt successfully with the updated package inputs, and all six
+Docker runtime tests passed in 20.86 seconds. The user successfully
+pushed `0bb8af4`.
+
+These local results cover the checks run and do not establish complete
+sandbox security.
