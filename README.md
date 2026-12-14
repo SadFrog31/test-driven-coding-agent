@@ -19,9 +19,13 @@ python -m agent mean --attempts 2
 
 Open the printed directory under `runs/` to inspect the patch and `report.json`. See [runtime setup](docs/running.md) for the full comparison and local Ollama options.
 
-## Results
+## Scripted demo
 
-**A second edit fixed the mean calculation.** The [first patch](evidence/mean-1.patch) handled empty input but kept floor division. The [second patch](evidence/mean-3.patch) fixed fractional answers. Across three tasks, [scripted acceptance](RESULTS.md) rose from **1/3 to 2/3** when retries were allowed.
+The edits are hand-written, including a deliberately incomplete first fix. The [first patch](evidence/mean-1.patch) handled empty input but kept floor division. The [second patch](evidence/mean-3.patch) fixed fractional answers. Across three tasks, [scripted acceptance](RESULTS.md) rose from **1/3 to 2/3** when retries were allowed.
+
+These counts demonstrate the repair loop. They cannot establish whether retries improve model performance.
+
+## Local model results
 
 In the [separate local model run](evidence/live/RESULTS.md), all three known tasks passed on the first edit in both modes. That run did not measure a retry benefit.
 
