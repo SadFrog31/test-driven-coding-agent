@@ -4,6 +4,7 @@ import hashlib
 import json
 import subprocess
 import time
+from collections import Counter
 from contextlib import closing
 
 from .loop import repair
@@ -12,6 +13,39 @@ from .sandbox import DOCKER, execute
 from .tools import Artifacts, Workspace, read_fixed
 
 TASKS = ("clamp", "mean", "dedup")
+
+
+HEADER = ("task", "limit", "attempts", "stop", "acceptance", "seconds")
+
+
+def tokens(rows, key):
+    """Sum reported token counts; None when no step reported any."""
+    values = [
+        step[key] for row in rows for step in row["steps"] if type(step.get(key)) is int
+    ]
+    return sum(values) if values else None
+
+
+def summarize(rows):
+    """Per attempt limit: outcome counts, attempts, tokens and time."""
+    summary = {}
+    for limit in sorted({row["limit"] for row in rows}):
+        arm = [row for row in rows if row["limit"] == limit]
+        seconds = sum(row["seconds"] for row in arm)
+        summary[str(limit)] = dict(
+            runs=len(arm),
+            successes=sum(row["success"] for row in arm),
+            attempts=sum(row["attempts"] for row in arm),
+            stops=dict(sorted(Counter(row["stop"] for row in arm).items())),
+            acceptance=dict(
+                sorted(Counter(row["acceptance"]["status"] for row in arm).items())
+            ),
+            prompt_tokens=tokens(arm, "prompt_tokens"),
+            generated_tokens=tokens(arm, "generated_tokens"),
+            seconds=round(seconds, 3),
+            mean_seconds=round(seconds / len(arm), 3),
+        )
+    return summary
 
 
 def digest(data):
@@ -52,10 +86,20 @@ def main():
         parser.error("--windows and --digest require --model")
     if min(config.tokens, config.test_seconds, config.model_seconds) < 1:
         parser.error("limits must be positive")
-    config.image = subprocess.check_output(
-        [*DOCKER, "image", "inspect", "tdca-tests:local", "--format={{.Id}}"],
-        text=True,
-    ).strip()
+    try:
+        config.image = subprocess.check_output(
+            [*DOCKER, "image", "inspect", "tdca-tests:local", "--format={{.Id}}"],
+            text=True,
+            stderr=subprocess.DEVNULL,
+        ).strip()
+    except FileNotFoundError:
+        parser.error(
+            "Docker CLI not found. Install Docker Engine, then run scripts/build."
+        )
+    except subprocess.CalledProcessError:
+        parser.error(
+            "Runner image tdca-tests:local is unavailable. Start Docker and run scripts/build."
+        )
     try:
         live = (
             Ollama(config.model, config.model_seconds, config.windows, config.digest)
@@ -79,6 +123,7 @@ def evaluate(config, live, out):
         results=[],
     )
     print(out.path, flush=True)
+    print(*HEADER, flush=True)
     pending = []
     tasks = TASKS if config.task == "all" else (config.task,)
     for task in tasks:
@@ -121,6 +166,7 @@ def evaluate(config, live, out):
         )
     rows = report["results"]
     report["successes"] = sum(r["success"] for r in rows)
+    report["summary"] = summarize(rows)
     if config.compare:
         report["regressions"] = [
             a["task"]
