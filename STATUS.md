@@ -4,7 +4,8 @@ Reports now include a per-cap `summary` (successes, attempts, stop reasons,
 acceptance verdicts, tokens, time). The CLI prints a header row and explains
 a missing Docker CLI or runner image instead of a traceback. `scripts/ci`
 passed locally: lint, 50 host tests, image build and 10 Docker tests. The
-scripted comparison reproduced RESULTS.md. A [draft live study plan](docs/study-plan.md)
+scripted comparison reproduced RESULTS.md. [Hosted CI](https://github.com/SadFrog31/test-driven-coding-agent/actions/runs/49501569212)
+passed on e7386c3, including the Docker tests with the v2 dedup acceptance. A [draft live study plan](docs/study-plan.md)
 is not frozen and no inference ran.
 
 # Handoff
