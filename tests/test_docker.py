@@ -60,10 +60,30 @@ def test_paired_cli():
         text=True,
     )
     assert proc.returncode == 1, proc.stderr
-    out = Path(proc.stdout.splitlines()[0])
+    lines = proc.stdout.splitlines()
+    out = Path(lines[0])
+    assert lines[1].split() == [
+        "task",
+        "limit",
+        "attempts",
+        "stop",
+        "acceptance",
+        "seconds",
+    ]
     report = json.loads((out / "report.json").read_text())
     assert report["provider"] == "simulated"
     assert report["regressions"] == []
+    summary = report["summary"]
+    assert {
+        k: (v["runs"], v["successes"], v["attempts"]) for k, v in summary.items()
+    } == {
+        "1": (3, 1, 3),
+        "3": (3, 2, 4),
+    }
+    assert summary["1"]["stops"] == {"attempt_limit": 1, "public_pass": 2}
+    assert summary["3"]["acceptance"] == {"fail": 1, "pass": 2}
+    # Scripted replies use no model, so no tokens are reported.
+    assert summary["3"]["generated_tokens"] is None
     assert [
         (r["task"], r["limit"], r["attempts"], r["success"]) for r in report["results"]
     ] == [

@@ -1,3 +1,12 @@
+# Reporting update
+
+Reports now include a per-cap `summary` (successes, attempts, stop reasons,
+acceptance verdicts, tokens, time). The CLI prints a header row and explains
+a missing Docker CLI or runner image instead of a traceback. `scripts/ci`
+passed locally: lint, 50 host tests, image build and 10 Docker tests. The
+scripted comparison reproduced RESULTS.md. A [draft live study plan](docs/study-plan.md)
+is not frozen and no inference ran.
+
 # Handoff
 
 Live validation completed through Windows curl on loopback from WSL. The Linux sandbox blocked WSL interop. Running the host orchestrator with interop access worked without network changes. No sibling files were changed.

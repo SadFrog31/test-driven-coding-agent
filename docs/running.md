@@ -21,7 +21,7 @@ uv run --offline --locked python -m agent all --compare --model "$LOCAL_TAG" --t
 
 For Windows Ollama from WSL, follow the [frozen command](../evidence/live/PROTOCOL.md). It requires working WSL interop and Windows `curl.exe` on PATH. The `--windows` option targets Windows loopback with proxies disabled. Use `--digest` to require the exact installed model. Without `--windows`, requests use Linux loopback.
 
-The CLI prints the output directory followed by task, attempt cap, attempts used, public stop reason, acceptance verdict and seconds. Exit 0 requires every row to succeed. The scripted comparison intentionally exits 1. Inspect `report.json` and the cumulative unified diffs. Check a patch with `git apply --check evidence/mean-3.patch`. Acceptance replays the saved patch in a disposable copy. The checkout stays unchanged.
+The CLI prints the output directory, a header row, then one row per run: task, attempt cap, attempts used, public stop reason, acceptance verdict and seconds. `report.json` adds a `summary` per attempt cap with runs, successes, attempts, stop reasons, acceptance verdicts, token totals (null for scripted runs) and time. A missing Docker CLI or runner image exits 2 with a short message; run `scripts/build` first. Exit 0 requires every row to succeed. The scripted comparison intentionally exits 1. Inspect `report.json` and the cumulative unified diffs. Check a patch with `git apply --check evidence/mean-3.patch`. Acceptance replays the saved patch in a disposable copy. The checkout stays unchanged.
 
 ## Validation details
 

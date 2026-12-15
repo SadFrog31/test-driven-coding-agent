@@ -373,3 +373,77 @@ def test_native_framing(headers, body, error):
                 request()
         else:
             assert request() == {}
+
+
+def run_row(limit, success, attempts, stop, acceptance, seconds, steps=()):
+    return dict(
+        limit=limit,
+        success=success,
+        attempts=attempts,
+        stop=stop,
+        acceptance=dict(status=acceptance),
+        seconds=seconds,
+        steps=list(steps),
+    )
+
+
+def test_summary_per_attempt_limit():
+    from agent import __main__ as cli
+
+    rows = [
+        run_row(1, True, 1, "public_pass", "pass", 2.0),
+        run_row(1, False, 1, "attempt_limit", "fail", 3.0),
+        run_row(
+            3,
+            True,
+            2,
+            "public_pass",
+            "pass",
+            4.0,
+            [
+                dict(prompt_tokens=100, generated_tokens=20),
+                dict(prompt_tokens=120, generated_tokens=25),
+            ],
+        ),
+        run_row(3, False, 1, "provider_error", "fail", 1.0, [dict(error="OSError")]),
+    ]
+    summary = cli.summarize(rows)
+    assert summary["1"] == dict(
+        runs=2,
+        successes=1,
+        attempts=2,
+        stops={"attempt_limit": 1, "public_pass": 1},
+        acceptance={"fail": 1, "pass": 1},
+        prompt_tokens=None,
+        generated_tokens=None,
+        seconds=5.0,
+        mean_seconds=2.5,
+    )
+    assert summary["3"]["prompt_tokens"] == 220
+    assert summary["3"]["generated_tokens"] == 45
+    assert summary["3"]["stops"] == {"provider_error": 1, "public_pass": 1}
+
+
+@pytest.mark.parametrize(
+    "error, message",
+    [
+        (FileNotFoundError(), "Docker CLI not found"),
+        (
+            __import__("subprocess").CalledProcessError(1, "docker"),
+            "tdca-tests:local is unavailable",
+        ),
+    ],
+)
+def test_missing_docker_or_image_is_explained(monkeypatch, capsys, error, message):
+    from agent import __main__ as cli
+
+    def inspect(*args, **kwargs):
+        raise error
+
+    monkeypatch.setattr(cli.subprocess, "check_output", inspect)
+    monkeypatch.setattr("sys.argv", ["agent", "mean"])
+    with pytest.raises(SystemExit) as exit_info:
+        cli.main()
+    assert exit_info.value.code == 2
+    err = capsys.readouterr().err
+    assert message in err and "Traceback" not in err
