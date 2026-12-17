@@ -1,20 +1,25 @@
 # Test-Driven Coding Agent
 
-Repair a single Python file with scripted or local model edits, then replay the patch in Docker against independent acceptance cases.
+A small coding agent that repairs a buggy Python file, then checks the fix against tests it never saw, replayed in a disposable Docker container.
 
 ![In the scripted mean task, floor division returned 1 for the mean of 1 and 2. A second edit returned 1.5, passed public tests and passed independent patch replay.](docs/media/overview.svg)
+
+## Key results
+
+- **Found and fixed a hole in my own grader.** The first acceptance suite let the original sorting bug pass, because its test input was already in order. The current suite adds an unsorted input, and Docker CI now checks that every buggy original fails acceptance.
+- **Showed the retry loop working, without overclaiming.** With hand-written edits, acceptance rose from 1/3 to 2/3 tasks when retries were allowed. A local model (Qwen 3.5 9B) passed all 3 known tasks on the first edit, so the benefit of retries for a model is not yet measured.
+- **Never takes the agent's word for it.** The saved patch is integrity-checked and replayed in a disposable copy inside Docker, and the working tree stays unchanged.
+
+**Tech:** Python 3.12 · pytest · Docker · Ollama (Qwen, optional) · Git · GitHub Actions
 
 ## Quick start
 
 Use Linux, Python 3.12, uv, Git, Bash and a local Docker Engine. From the repository root, run the scripted mean task without a model.
 
 ```bash
-uv sync --locked
-image=$(awk 'NR == 1 {print $2}' Dockerfile)
-docker pull "$image"
+uv sync --locked && docker pull "$(awk 'NR == 1 {print $2}' Dockerfile)"
 scripts/build
-source .venv/bin/activate
-python -m agent mean --attempts 2
+.venv/bin/python -m agent mean --attempts 2
 ```
 
 Open the printed directory under `runs/` to inspect the patch and `report.json`. See [runtime setup](docs/running.md) for the full comparison and local Ollama options.
@@ -34,6 +39,12 @@ In the [separate local model run](evidence/live/RESULTS.md), all three known tas
 Both published comparisons used [v1 dedup](acceptance/v1/dedup.json), whose ordered input allowed the original sorting bug to pass independent acceptance. The [current suite](acceptance/dedup.json) adds an unsorted input. The historical scores describe v1 only.
 
 The tasks are small and known in advance. Run task code only through the Docker runner. Review the [isolation limits](SPEC.md#boundaries) before use.
+
+## Next steps for production
+
+- **Scaling:** test on unseen, multi-file tasks (the current three are small and known in advance), and run tasks in parallel containers from a queue.
+- **Monitoring:** log attempts, pass rate per attempt cap and container resource use for every run, and alert when acceptance drops.
+- **Cost:** attempts are already capped. Next, track model tokens per accepted patch, so a retry cap can be set from cost as well as quality.
 
 ## Design decisions
 
