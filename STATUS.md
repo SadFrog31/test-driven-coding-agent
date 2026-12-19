@@ -46,3 +46,7 @@ No updated acceptance rate, hosted CI run or model result is claimed.
 ## Audit batch 1 (2026-12-19)
 
 Added grader-sensitivity tests in `tests/test_docker.py`: eight wrong variants pass the public tests; six are rejected by acceptance, two are recorded grader gaps that acceptance still accepts (`clamp-negative-means-low`, `dedup-drops-zero`, asserted in `test_known_grader_gap`). Acceptance JSON is unchanged. CI actions are pinned to commit SHAs and `.github/dependabot.yml` covers github-actions weekly. Added `docs/evaluation-limits.md`. Hosted CI has not run on these changes; no live model run, no `uv audit`.
+
+## Acceptance suite in `acceptance/v2/` (2026-12-19)
+
+Added `acceptance/v2/clamp.json` and `acceptance/v2/dedup.json`: the current cases plus an in-range negative clamp input and dedup inputs with 0. This is a new directory, separate from the earlier "v2 dedup" revision above. New Docker tests show it rejects `clamp-negative-means-low` and `dedup-drops-zero` (they failed first with v2 equal to the current suite), still rejects the other wrong variants for those tasks, fails the buggy originals and passes a correct control. `test_known_grader_gap` still runs against the current suite. The agent still grades with the current suite; no saved result or comparison was rerun under v2, and no rate changed. Switching the runner is a separate decision. Full `scripts/ci`, hosted CI, live runs and `uv audit` were not run.

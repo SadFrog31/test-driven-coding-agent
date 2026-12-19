@@ -15,5 +15,13 @@
   tests. Acceptance rejects six of eight. Two known gaps are asserted as accepted
   in `test_known_grader_gap`: `clamp-negative-means-low` and `dedup-drops-zero`.
   That test fails if acceptance is later extended to cover them.
-- Acceptance JSON is frozen for this audit, so those gaps are recorded, not fixed.
+- Acceptance suite v2 (`acceptance/v2/clamp.json`, `acceptance/v2/dedup.json`)
+  keeps the current cases and adds an in-range negative clamp input and
+  dedup inputs containing 0. The v2 tests in `tests/test_docker.py` show it
+  rejects both known gaps and the other wrong variants for those tasks, fails
+  the buggy originals and passes a correct control. There is no v2 for `mean`.
+- The live agent still grades with the current suite. Saved results and
+  comparisons have not been rerun under v2, so no number changed and nothing
+  is claimed about earlier results. Switching the runner to v2 is a separate
+  decision.
 - Docker shares the host kernel; this is not a claim of escape resistance.
