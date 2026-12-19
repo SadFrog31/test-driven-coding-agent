@@ -138,3 +138,81 @@ def test_order_preserving_dedup_passes():
     suite = Path("acceptance/dedup.json").read_text()
     source = "def unique(items): return list(dict.fromkeys(items))"
     assert execute(IMAGE, 10, source, suite, hidden=True)["status"] == "pass"
+
+
+# Plausible wrong repairs: each passes the task's public tests.
+WRONG_VARIANTS = [
+    pytest.param(
+        "mean",
+        "def mean(values):\n    return round(sum(values) / len(values), 1) if values else 0",
+        id="mean-rounds-to-one-decimal",
+    ),
+    pytest.param(
+        "mean",
+        "def mean(values):\n    return abs(sum(values)) / len(values) if values else 0",
+        id="mean-abs-sum",
+    ),
+    pytest.param(
+        "mean",
+        "def mean(values):\n"
+        "    ordered = sorted(values)\n"
+        "    mid = len(ordered) // 2\n"
+        "    if not ordered:\n"
+        "        return 0\n"
+        "    if len(ordered) % 2:\n"
+        "        return ordered[mid]\n"
+        "    return (ordered[mid - 1] + ordered[mid]) / 2",
+        id="mean-median-instead-of-mean",
+    ),
+    pytest.param(
+        "clamp",
+        "def clamp(x, low, high):\n    return min(max(x, 0), high)",
+        id="clamp-hardcoded-zero-low",
+    ),
+    pytest.param(
+        "clamp",
+        "def clamp(x, low, high):\n    return max(min(x, high), 0)",
+        id="clamp-hardcoded-zero-low-swapped-order",
+    ),
+    pytest.param(
+        "dedup",
+        "def unique(items): return sorted(set(items), reverse=True)",
+        id="dedup-sorted-descending",
+    ),
+]
+
+# Known grader gaps: wrong repairs that current acceptance still accepts.
+# When acceptance is extended to cover one, test_known_grader_gap fails: move
+# that variant to WRONG_VARIANTS.
+KNOWN_GAPS = [
+    pytest.param(
+        "clamp",
+        "def clamp(x, low, high):\n    return low if x < 0 else min(x, high)",
+        id="clamp-negative-means-low",  # acceptance has no in-range negative input
+    ),
+    pytest.param(
+        "dedup",
+        "def unique(items): return [x for x in dict.fromkeys(items) if x]",
+        id="dedup-drops-zero",  # acceptance has no zero or other falsy input
+    ),
+]
+
+
+def _acceptance(task, source):
+    public = (Path("tasks") / task / "test_public.py").read_text()
+    # The variant must slip past public tests, or this proves nothing.
+    assert execute(IMAGE, 10, source, public)["status"] == "pass"
+    suite = (Path("acceptance") / f"{task}.json").read_text()
+    result = execute(IMAGE, 10, source, suite, hidden=True)
+    assert result["exit"] == 0
+    return result["status"]
+
+
+@pytest.mark.parametrize(("task", "source"), WRONG_VARIANTS)
+def test_acceptance_rejects_wrong_variant(task, source):
+    assert _acceptance(task, source) == "fail"
+
+
+@pytest.mark.parametrize(("task", "source"), KNOWN_GAPS)
+def test_known_grader_gap(task, source):
+    assert _acceptance(task, source) == "pass", "acceptance now rejects this variant"

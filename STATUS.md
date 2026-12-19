@@ -42,3 +42,7 @@ in acceptance/v1. Local lint, formatting and 47 host tests passed.
 Ten Docker tests collected, including the three buggy originals and a
 correct dedup control. Docker socket access was denied before the build.
 No updated acceptance rate, hosted CI run or model result is claimed.
+
+## Audit batch 1 (2026-12-19)
+
+Added grader-sensitivity tests in `tests/test_docker.py`: eight wrong variants pass the public tests; six are rejected by acceptance, two are recorded grader gaps that acceptance still accepts (`clamp-negative-means-low`, `dedup-drops-zero`, asserted in `test_known_grader_gap`). Acceptance JSON is unchanged. CI actions are pinned to commit SHAs and `.github/dependabot.yml` covers github-actions weekly. Added `docs/evaluation-limits.md`. Hosted CI has not run on these changes; no live model run, no `uv audit`.
