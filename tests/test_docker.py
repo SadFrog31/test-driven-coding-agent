@@ -198,11 +198,11 @@ KNOWN_GAPS = [
 ]
 
 
-def _acceptance(task, source):
+def _acceptance(task, source, suite_dir="acceptance"):
     public = (Path("tasks") / task / "test_public.py").read_text()
     # The variant must slip past public tests, or this proves nothing.
     assert execute(IMAGE, 10, source, public)["status"] == "pass"
-    suite = (Path("acceptance") / f"{task}.json").read_text()
+    suite = (Path(suite_dir) / f"{task}.json").read_text()
     result = execute(IMAGE, 10, source, suite, hidden=True)
     assert result["exit"] == 0
     return result["status"]
@@ -216,3 +216,36 @@ def test_acceptance_rejects_wrong_variant(task, source):
 @pytest.mark.parametrize(("task", "source"), KNOWN_GAPS)
 def test_known_grader_gap(task, source):
     assert _acceptance(task, source) == "pass", "acceptance now rejects this variant"
+
+
+# Suite v2 adds cases for the two known gaps. The live agent still grades with
+# the current suite; v2 is exercised only by these tests.
+V2 = "acceptance/v2"
+V2_TASKS = ("clamp", "dedup")
+V2_CONTROLS = {
+    "clamp": "def clamp(x, low, high):\n    return max(low, min(x, high))",
+    "dedup": "def unique(items): return list(dict.fromkeys(items))",
+}
+
+
+@pytest.mark.parametrize(
+    ("task", "source"),
+    [p for p in WRONG_VARIANTS + KNOWN_GAPS if p.values[0] in V2_TASKS],
+)
+def test_v2_rejects_wrong_variant_and_gap(task, source):
+    assert _acceptance(task, source, V2) == "fail"
+
+
+@pytest.mark.parametrize("task", V2_TASKS)
+def test_v2_original_fails(task):
+    source = (Path("tasks") / task / "solution.py").read_text()
+    suite = (Path(V2) / f"{task}.json").read_text()
+    result = execute(IMAGE, 10, source, suite, hidden=True)
+    assert (result["exit"], result["status"]) == (0, "fail")
+
+
+@pytest.mark.parametrize("task", V2_TASKS)
+def test_v2_correct_control_passes(task):
+    suite = (Path(V2) / f"{task}.json").read_text()
+    result = execute(IMAGE, 10, V2_CONTROLS[task], suite, hidden=True)
+    assert result["status"] == "pass"
