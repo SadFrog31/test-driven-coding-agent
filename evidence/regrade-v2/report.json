@@ -1,0 +1,124 @@
+{
+  "rows": [
+    {
+      "graded_under": "acceptance/v2",
+      "limit": 1,
+      "patch_sha256": "0cd48c69611331667ad7c1214ae16fb23c0e2d716c97f1337e31bafe15c6a547",
+      "saved_verdict": "pass",
+      "source": "live",
+      "suite_sha256": "ebeab0e0543fea2a9d2426e9407fd5d8b0131f49f8c05b0a79bf406bd39c691f",
+      "task": "clamp",
+      "v2_verdict": "pass"
+    },
+    {
+      "graded_under": "acceptance/v2",
+      "limit": 3,
+      "patch_sha256": "0cd48c69611331667ad7c1214ae16fb23c0e2d716c97f1337e31bafe15c6a547",
+      "saved_verdict": "pass",
+      "source": "live",
+      "suite_sha256": "ebeab0e0543fea2a9d2426e9407fd5d8b0131f49f8c05b0a79bf406bd39c691f",
+      "task": "clamp",
+      "v2_verdict": "pass"
+    },
+    {
+      "graded_under": "acceptance/v2",
+      "limit": 1,
+      "patch_sha256": "374e3edaf9cd81135298176ffdad7fbb76d804bee4188eea59172debf69b356a",
+      "saved_verdict": "pass",
+      "source": "live",
+      "suite_sha256": "b9b049a5a0b39df8e6c9603dd85f146a3ae570e9923e0be0d136defd82db2598",
+      "task": "dedup",
+      "v2_verdict": "pass"
+    },
+    {
+      "graded_under": "acceptance/v2",
+      "limit": 3,
+      "patch_sha256": "374e3edaf9cd81135298176ffdad7fbb76d804bee4188eea59172debf69b356a",
+      "saved_verdict": "pass",
+      "source": "live",
+      "suite_sha256": "b9b049a5a0b39df8e6c9603dd85f146a3ae570e9923e0be0d136defd82db2598",
+      "task": "dedup",
+      "v2_verdict": "pass"
+    },
+    {
+      "graded_under": "saved (no v2 for mean)",
+      "limit": 1,
+      "patch_sha256": "f0a81b05bdcc04d6839f703daf5b9197540b96fa5d40080be591f0ca1887b405",
+      "saved_verdict": "pass",
+      "source": "live",
+      "suite_sha256": null,
+      "task": "mean",
+      "v2_verdict": "pass"
+    },
+    {
+      "graded_under": "saved (no v2 for mean)",
+      "limit": 3,
+      "patch_sha256": "f0a81b05bdcc04d6839f703daf5b9197540b96fa5d40080be591f0ca1887b405",
+      "saved_verdict": "pass",
+      "source": "live",
+      "suite_sha256": null,
+      "task": "mean",
+      "v2_verdict": "pass"
+    },
+    {
+      "graded_under": "acceptance/v2",
+      "limit": 1,
+      "patch_sha256": "0cd48c69611331667ad7c1214ae16fb23c0e2d716c97f1337e31bafe15c6a547",
+      "saved_verdict": "pass",
+      "source": "scripted",
+      "suite_sha256": "ebeab0e0543fea2a9d2426e9407fd5d8b0131f49f8c05b0a79bf406bd39c691f",
+      "task": "clamp",
+      "v2_verdict": "pass"
+    },
+    {
+      "graded_under": "acceptance/v2",
+      "limit": 3,
+      "patch_sha256": "0cd48c69611331667ad7c1214ae16fb23c0e2d716c97f1337e31bafe15c6a547",
+      "saved_verdict": "pass",
+      "source": "scripted",
+      "suite_sha256": "ebeab0e0543fea2a9d2426e9407fd5d8b0131f49f8c05b0a79bf406bd39c691f",
+      "task": "clamp",
+      "v2_verdict": "pass"
+    },
+    {
+      "graded_under": "acceptance/v2",
+      "limit": 1,
+      "patch_sha256": "c174307874c7e3241d7683d3cbefddc78dd53491d4cab1171bd08a068fc0ec41",
+      "saved_verdict": "fail",
+      "source": "scripted",
+      "suite_sha256": "b9b049a5a0b39df8e6c9603dd85f146a3ae570e9923e0be0d136defd82db2598",
+      "task": "dedup",
+      "v2_verdict": "fail"
+    },
+    {
+      "graded_under": "acceptance/v2",
+      "limit": 3,
+      "patch_sha256": "c174307874c7e3241d7683d3cbefddc78dd53491d4cab1171bd08a068fc0ec41",
+      "saved_verdict": "fail",
+      "source": "scripted",
+      "suite_sha256": "b9b049a5a0b39df8e6c9603dd85f146a3ae570e9923e0be0d136defd82db2598",
+      "task": "dedup",
+      "v2_verdict": "fail"
+    },
+    {
+      "graded_under": "saved (no v2 for mean)",
+      "limit": 1,
+      "patch_sha256": "38302618c5e40269f5b891d8d9fe4e2b0a79adebf54653a6f86d41fa93dc529e",
+      "saved_verdict": "fail",
+      "source": "scripted",
+      "suite_sha256": null,
+      "task": "mean",
+      "v2_verdict": "fail"
+    },
+    {
+      "graded_under": "saved (no v2 for mean)",
+      "limit": 3,
+      "patch_sha256": "5c42e588578d114a6f077f0c52266939af4bbd8123b491a4981cce7dc0f43387",
+      "saved_verdict": "pass",
+      "source": "scripted",
+      "suite_sha256": null,
+      "task": "mean",
+      "v2_verdict": "pass"
+    }
+  ]
+}

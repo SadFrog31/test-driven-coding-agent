@@ -447,3 +447,36 @@ def test_missing_docker_or_image_is_explained(monkeypatch, capsys, error, messag
     assert exit_info.value.code == 2
     err = capsys.readouterr().err
     assert message in err and "Traceback" not in err
+
+
+def test_regrade_v2_report_matches_saved_evidence():
+    import hashlib
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    rows = json.loads((root / "evidence/regrade-v2/report.json").read_text())["rows"]
+    assert len(rows) == 12
+    keys = [(r["source"], r["task"], r["limit"]) for r in rows]
+    assert keys == sorted(keys) and len(set(keys)) == 12
+    for row in rows:
+        live = row["source"] == "live"
+        base = root / "evidence" / ("live" if live else "")
+        saved = json.loads((base / "report.json").read_text())["results"]
+        verdict = next(
+            r["acceptance"]["status"]
+            for r in saved
+            if (r["task"], r["limit"]) == (row["task"], row["limit"])
+        )
+        assert row["saved_verdict"] == verdict
+        patch = base / f"{row['task']}-{row['limit']}.patch"
+        assert row["patch_sha256"] == hashlib.sha256(patch.read_bytes()).hexdigest()
+        if row["task"] == "mean":
+            assert row["suite_sha256"] is None
+            assert row["graded_under"] == "saved (no v2 for mean)"
+            assert row["v2_verdict"] == verdict
+        else:
+            suite = (root / "acceptance/v2" / f"{row['task']}.json").read_bytes()
+            assert row["suite_sha256"] == hashlib.sha256(suite).hexdigest()
+            assert row["graded_under"] == "acceptance/v2"
+            # Frozen, unchanged-result report: a fabricated or missing v2 verdict fails.
+            assert row["v2_verdict"] == verdict

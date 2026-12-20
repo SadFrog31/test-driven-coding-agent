@@ -50,3 +50,7 @@ Added grader-sensitivity tests in `tests/test_docker.py`: eight wrong variants p
 ## Acceptance suite in `acceptance/v2/` (2026-12-19)
 
 Added `acceptance/v2/clamp.json` and `acceptance/v2/dedup.json`: the current cases plus an in-range negative clamp input and dedup inputs with 0. This is a new directory, separate from the earlier "v2 dedup" revision above. New Docker tests show it rejects `clamp-negative-means-low` and `dedup-drops-zero` (they failed first with v2 equal to the current suite), still rejects the other wrong variants for those tasks, fails the buggy originals and passes a correct control. `test_known_grader_gap` still runs against the current suite. The agent still grades with the current suite; no saved result or comparison was rerun under v2, and no rate changed. Switching the runner is a separate decision. Full `scripts/ci`, hosted CI, live runs and `uv audit` were not run.
+
+## Regrade of saved patches under v2 (2026-12-20)
+
+`scripts/regrade_v2.py` replayed the 8 saved `clamp` and `dedup` patches (4 scripted, 4 live) in Docker against `acceptance/v2/`; `mean` has no v2, so its 4 rows copy the saved verdicts and were not regraded. No verdict changed: under v2 live passes 4 of 4 and scripted 2 of 4 (`dedup` 1 and 3 fail, as before). Report and table: `evidence/regrade-v2/`. The runner still grades with the current suite, RESULTS.md and existing evidence are unchanged, and no fresh live run under v2 was made. Local `scripts/ci` passed (51 host and 28 Docker tests); hosted CI and `uv audit` were not run.

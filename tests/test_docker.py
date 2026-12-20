@@ -249,3 +249,11 @@ def test_v2_correct_control_passes(task):
     suite = (Path(V2) / f"{task}.json").read_text()
     result = execute(IMAGE, 10, V2_CONTROLS[task], suite, hidden=True)
     assert result["status"] == "pass"
+
+
+def test_regrade_grade_uses_v2():
+    from scripts.regrade_v2 import grade
+
+    wrong = next(p.values[1] for p in KNOWN_GAPS if p.values[0] == "clamp")
+    assert grade("clamp", wrong, IMAGE) == "fail"
+    assert grade("clamp", V2_CONTROLS["clamp"], IMAGE) == "pass"
