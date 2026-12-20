@@ -32,7 +32,7 @@ These counts demonstrate the repair loop. They cannot establish whether retries 
 
 ## Local model results
 
-In the [separate local model run](evidence/live/RESULTS.md), all three known tasks passed on the first edit in both modes. That run did not measure a retry benefit.
+In the [separate local model run](evidence/live/RESULTS.md), all three known tasks passed on the first edit in both modes. That run did not measure a retry benefit. A [rerun](evidence/live-rerun/README.md) after the `dedup` grader gap was closed produced the same patches, again with no retries needed.
 
 ## Limits
 
