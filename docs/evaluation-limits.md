@@ -20,8 +20,11 @@
   dedup inputs containing 0. The v2 tests in `tests/test_docker.py` show it
   rejects both known gaps and the other wrong variants for those tasks, fails
   the buggy originals and passes a correct control. There is no v2 for `mean`.
-- The live agent still grades with the current suite. Saved results and
-  comparisons have not been rerun under v2, so no number changed and nothing
-  is claimed about earlier results. Switching the runner to v2 is a separate
-  decision.
+- The runner still grades with the current suite. The 8 saved `clamp`
+  and `dedup` patches (4 scripted, 4 live) were replayed under v2
+  (`evidence/regrade-v2/`): no verdict changed, so the two gaps hid no saved
+  patch of those two kinds. `mean` has no v2, so its 4 saved patches were not
+  regraded. No published number
+  changed and no fresh live run under v2 was made. Switching the runner to v2
+  is a separate decision.
 - Docker shares the host kernel; this is not a claim of escape resistance.
