@@ -25,6 +25,7 @@
   (`evidence/regrade-v2/`): no verdict changed, so the two gaps hid no saved
   patch of those two kinds. `mean` has no v2, so its 4 saved patches were not
   regraded. No published number
-  changed and no fresh live run under v2 was made. Switching the runner to v2
-  is a separate decision.
+  changed. A live rerun (`evidence/live-rerun/`) after the `dedup` gap closed
+  produced byte-identical patches, all passing on the first attempt, so it still
+  says nothing about retries. Switching the runner to v2 is a separate decision.
 - Docker shares the host kernel; this is not a claim of escape resistance.

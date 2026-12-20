@@ -480,3 +480,35 @@ def test_regrade_v2_report_matches_saved_evidence():
             assert row["graded_under"] == "acceptance/v2"
             # Frozen, unchanged-result report: a fabricated or missing v2 verdict fails.
             assert row["v2_verdict"] == verdict
+
+
+def test_live_rerun_evidence_matches_its_files_and_the_frozen_run():
+    import hashlib
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    new = json.loads((root / "evidence/live-rerun/report.json").read_text())
+    old = json.loads((root / "evidence/live/report.json").read_text())
+    assert len(new["results"]) == len(old["results"]) == 6
+    for key in ("model_digest", "prompt_hash", "options", "frozen"):
+        assert new[key] == old[key], key  # same model pin, prompt, options, task files
+    for a, b in zip(new["results"], old["results"]):
+        assert (a["task"], a["limit"]) == (b["task"], b["limit"])
+        name = f"{a['task']}-{a['limit']}.patch"
+        patch = (root / "evidence/live-rerun" / name).read_bytes()
+        # The runner hashes the JSON-encoded patch text (agent.__main__.digest).
+        encoded = json.dumps(patch.decode(), sort_keys=True).encode()
+        assert a["patch_hash"] == hashlib.sha256(encoded).hexdigest(), name
+        assert a["patch_hash"] == b["patch_hash"], name
+        assert patch == (root / "evidence/live" / name).read_bytes(), name
+        assert (a["attempts"], a["stop"], a["acceptance"]["status"]) == (
+            1,
+            "public_pass",
+            "pass",
+        ), name
+        sa, sb = a["steps"][0], b["steps"][0]
+        for key in ("raw_response", "edit", "generated_tokens"):
+            assert sa[key] == sb[key], (name, key)
+        # Only dedup moved to a new acceptance suite; clamp and mean are unchanged.
+        same_suite = a["acceptance_hash"] == b["acceptance_hash"]
+        assert same_suite == (a["task"] != "dedup"), name
